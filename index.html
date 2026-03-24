@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Mitologico: Quale Abitante dell'Olimpo sei?</title>
+    <style>
+        /* Stile Generale - Ispirato al Marmo e all'Oro */
+        body { 
+            font-family: 'Georgia', serif; 
+            background-color: #fdf6e3; /* Crema chiaro (papiro) */
+            color: #3e2723; /* Marrone scuro */
+            text-align: center; 
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* Contenitore Principale (La "Scheda") */
+        .card { 
+            background-color: #ffffff; 
+            border: 3px solid #b8860b; /* Oro Antico */
+            border-radius: 20px; 
+            padding: 30px; 
+            max-width: 650px; 
+            margin: 40px auto; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15); 
+            transition: transform 0.3s ease;
+        }
+
+        h1 { color: #8b4513; font-size: 2.5em; text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+        h2 { color: #b8860b; }
+
+        #question { font-size: 1.4em; font-style: italic; margin-bottom: 25px; line-height: 1.4; }
+
+        /* Stile dei Bottoni delle Risposte */
+        .option-btn { 
+            background-color: #fdf6e3; 
+            color: #3e2723;
+            border: 2px solid #b8860b; 
+            padding: 15px 25px; 
+            margin: 10px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 1.1em; 
+            width: calc(100% - 20px); /* Prende tutta la larghezza meno il margine */
+            max-width: 500px;
+            text-align: left;
+            transition: all 0.3s ease;
+            display: block; /* Mette i bottoni uno sotto l'altro */
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .option-btn:hover { 
+            background-color: #b8860b; 
+            color: white; 
+            transform: translateY(-3px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Schermata dei Risultati - Nascosta all'inizio */
+        #result-container { 
+            display: none; 
+        }
+
+        #god-name { font-size: 3em; color: #8b4513; font-weight: bold; margin-top: 10px; margin-bottom: 10px;}
+        #god-epithet { font-size: 1.3em; font-style: italic; color: #b8860b; margin-bottom: 20px; }
+        #god-desc { font-size: 1.1em; line-height: 1.6; text-align: left; margin-bottom: 30px; }
+
+        .restart-btn {
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .restart-btn:hover { background-color: #3e2723; }
+
+    </style>
+</head>
+<body>
+
+    <div class="card" id="quiz-container">
+        <h1>🏛️ Test Olimpico</h1>
+        <p>Scopri quale divinità guida i tuoi passi nel caos moderno.</p>
+        <hr style="border: 1px solid #b8860b; width: 80%; margin-bottom: 30px;">
+        <p id="question">Caricamento della prima sfida...</p>
+        <div id="options-container">
+            </div>
+    </div>
+
+    <div class="card" id="result-container">
+        <h2>Il Fato ha emesso il suo verdetto!</h2>
+        <p>Le tue risposte hanno rivelato la tua vera natura...</p>
+        <div id="god-name"></div>
+        <div id="god-epithet"></div>
+        <div id="god-desc"></div>
+        <button class="restart-btn" onclick="location.reload()">Sfidare di nuovo il Destino?</button>
+    </div>
+
+    <script>
+        // --- CONFIGURAZIONE DELLE DOMANDE E RISPOSTE ---
+        const questions = [
+            {
+                q: "1. È lunedì mattina, suona la sveglia, ma fuori piove a dirotto. Cosa pensi?",
+                options: [
+                    "Il cielo esegue i miei ordini. È il momento perfetto per stare in casa a pianificare la settimana.",
+                    "Poco importa. Ho un obiettivo e niente, nemmeno un uragano, mi fermerà.",
+                    "Ottimo, scusa perfetta per restare a letto a sognare o a leggere un libro.",
+                    "Piove? Vedo se riesco a trovare un passaggio o un modo creativo per arrivare a scuola senza bagnarmi."
+                ],
+                scores: ['A', 'B', 'C', 'D'] // A=Zeus, B=Ares, C=Atena, D=Ermes
+            },
+            {
+                q: "2. Durante un lavoro di gruppo, un tuo compagno non sta facendo nulla. Come reagisci?",
+                options: [
+                    "Prendo il comando della situazione e gli assegno un compito preciso.",
+                    "Mi arrabbio subito e glielo dico in faccia senza giri di parole.",
+                    "Cerco di capire perché non lavora e provo a mediare per il bene del gruppo.",
+                    "Faccio la mia parte velocemente e magari anche la sua, pur di finire e andare a fare altro."
+                ],
+                scores: ['A', 'B', 'C', 'D']
+            },
+            {
+                q: "3. Qual è il tuo 'superpotere' nella vita di tutti i giorni?",
+                options: [
+                    "L'autorità: la gente mi ascolta quando parlo.",
+                    "La grinta: non mollo mai finché non ho vinto la sfida.",
+                    "La saggezza: so sempre dare il consiglio giusto al momento giusto.",
+                    "La parlantina: so convincere chiunque di qualunque cosa."
+                ],
+                scores: ['A', 'B', 'C', 'D']
+            },
+            {
+                q: "4. Hai ricevuto un invito a una festa dove non conosci quasi nessuno. Cosa fai?",
+                options: [
+                    "Arrivo per ultimo: voglio che tutti notino il mio ingresso.",
+                    "Vado solo se c'è qualche sfida interessante da fare (tornei, giochi).",
+                    "Osservo le persone da un angolo prima di decidere con chi parlare.",
+                    "Dopo dieci minuti conosco già vita, morte e miracoli di metà degli invitati."
+                ],
+                scores: ['A', 'B', 'C', 'D']
+            },
+            {
+                q: "5. Qual è il tuo approccio davanti a un compito in classe difficile?",
+                options: [
+                    "Controllo che tutto sia in ordine (penne, fogli) e agisco con sicurezza: so di farcela.",
+                    "Lo affronto come una sfida personale: io contro il foglio. Non mi arrendo finché non ho scritto l'ultima parola.",
+                    "Analizzo prima tutte le domande, scelgo quelle più facili e pianifico il tempo al secondo.",
+                    "Cerco di capire se c'è un modo 'alternativo' per risolverlo o se posso scambiare un'informazione rapida con un vicino."
+                ],
+                scores: ['A', 'B', 'C', 'D']
+            },
+            {
+                q: "6. Come reagisci se ricevi un regalo che non ti piace?",
+                options: [
+                    "Lo accetto con dignità, ma faccio capire sottilmente che mi aspettavo di meglio.",
+                    "Non riesco a nasconderlo: la mia faccia dice tutto quello che penso.",
+                    "Ringrazio cortesemente e penso a come potrei riciclarlo o utilizzarlo in modo utile.",
+                    "Faccio finta che sia la cosa più bella del mondo e inizio subito a raccontare una storia divertente per cambiare discorso."
+                ],
+                scores: ['A', 'B', 'C', 'D']
+            },
+            {
+                q: "7. In un videogioco, quale ruolo preferisci?",
+                options: [
+                    "Il Leader o il Tank (colui che guida e protegge tutti).",
+                    "Il Damage Dealer (colui che si butta nella mischia e fa più danni).",
+                    "Lo Stratega o il Support (colui che cura e pianifica la vittoria).",
+                    "Il Rogue o l'Esploratore (veloce, furbo e bravo a scappare)."
+                ],
+                scores: ['A', 'B', 'C', 'D']
+            }
+        ];
+
+        // --- DATI DEI PROFILI DEI DEI ---
+        const godProfiles = {
+            A: {
+                name: "ZEUS",
+                epithet: "Colui che aduna le nubi",
+                desc: "Sei il leader naturale, il Sovrano dell'Olimpo moderno. Ti piace avere il controllo della situazione e non sopporti il disordine. Sei carismatico e deciso, le persone si voltano quando entri in una stanza. Ma attenzione: anche Zeus doveva ascoltare gli altri dei! Ricorda di usare il tuo potere con saggezza e non solo per imporre la tua volontà.<br><br><strong>Il tuo Oggetto Epico:</strong> Lo Smartphone (da cui controlli tutto l'universo dei tuoi contatti)."
+            },
+            B: {
+                name: "ARES",
+                epithet: "Distruttore di mura",
+                desc: "Sei pura energia, grinta e competizione: un Guerriero nato. Per te la vita è una battaglia continua e non ti tiri mai indietro di fronte a una sfida. Sei leale e coraggioso con gli amici, ma la tua impulsività e la tua rabbia possono cacciarti nei guai. Ricorda di respirare e pensare prima di scagliare i tuoi 'fulmini' verbali.<br><br><strong>Il tuo Oggetto Epico:</strong> Le Sneakers (sempre pronto a scattare verso la prossima sfida)."
+            },
+            C: {
+                name: "ATENA",
+                epithet: "Dagli occhi azzurri",
+                desc: "Sei la mente dello Stratega. La tua forza non sta nei muscoli, ma nell'intelligenza e nella pianificazione. Non agisci mai senza un piano e preferisci la logica alle emozioni forti. Sei la persona a cui tutti chiedono consiglio prima di una scelta importante. La tua saggezza è la tua armatura.<br><br><strong>Il tuo Oggetto Epico:</strong> Il Tablet (pieno di schemi, appunti e strategie di vittoria)."
+            },
+            D: {
+                name: "ERMES",
+                epithet: "Dal rapido passo",
+                desc: "Sei il re della comunicazione e del problem-solving. Ti annoi facilmente e hai bisogno di stimoli continui. Sei veloce come il pensiero, furbo e un po' trasgressivo. Riesci a cavartela in ogni situazione difficile grazie alla tua simpatia e alla tua parlantina inarrestabile.<br><br><strong>Il tuo Oggetto Epico:</strong> Le Cuffiette Wireless (sempre connesso con il mondo intero)."
+            }
+        };
+
+        // --- LOGICA DEL TEST (NON MODIFICARE SE NON SAI COSA FAI) ---
+        let currentQuestionIndex = 0;
+        let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+        const questionElement = document.getElementById('question');
+        const optionsContainer = document.getElementById('options-container');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultContainer = document.getElementById('result-container');
+        const godNameElement = document.getElementById('god-name');
+        const godEpithetElement = document.getElementById('god-epithet');
+        const godDescElement = document.getElementById('god-desc');
+
+        function showQuestion() {
+            // Se le domande sono finite, mostra il risultato
+            if (currentQuestionIndex >= questions.length) {
+                showResult();
+                return;
+            }
+
+            // Prepara la domanda corrente
+            const currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.q;
+            optionsContainer.innerHTML = ''; // Pulisce i bottoni precedenti
+
+            // Crea un bottone per ogni opzione
+            currentQuestion.options.forEach((optionText, index) => {
+                const button = document.createElement('button');
+                button.innerText = optionText;
+                button.className = 'option-btn';
+                button.onclick = () => {
+                    // Aggiorna il punteggio basato sulla lettera associata
+                    const letter = currentQuestion.scores[index];
+                    scores[letter]++;
+                    
+                    // Passa alla domanda successiva
+                    currentQuestionIndex++;
+                    showQuestion();
+                };
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function showResult() {
+            // Nasconde il quiz e mostra i risultati
+            quizContainer.style.display = 'none';
+            resultContainer.style.display = 'block';
+
+            // Calcola quale lettera ha ottenuto il punteggio più alto
+            let winningLetter = 'A';
+            let maxScore = -1;
+
+            for (const letter in scores) {
+                if (scores[letter] > maxScore) {
+                    maxScore = scores[letter];
+                    winningLetter = letter;
+                }
+            }
+
+            // Gestione dei pareggi (sceglie il primo in ordine alfabetico A-B-C-D per semplicità, 
+            // ma l'utente vedrà un profilo misto nel testo se lo desideri espandere).
+            
+            // Riempie la schermata dei risultati con i dati del Dio vincente
+            const winnerProfile = godProfiles[winningLetter];
+            godNameElement.innerText = winnerProfile.name;
+            godEpithetElement.innerText =winnerProfile.epithet;
+            godDescElement.innerHTML = winnerProfile.desc;
+        }
+
+        // Avvia il quiz
+        showQuestion();
+
+    </script>
+</body>
+</html>
